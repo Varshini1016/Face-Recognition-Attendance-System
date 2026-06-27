@@ -1,0 +1,24 @@
+[EMAIL SENT TO: vtu25643@veltech.edu.in]
+Subject: Attendance Marked Successfully
+Dear Hanvitha,
+
+Your attendance for today has been marked successfully.
+Details:
+- Date: 2026-06-27
+- Time: 10:50 PM
+- Status: Present
+- Verification: Face Recognition Attendance System 2.0
+Timestamp: 2026-06-27T22:50:39.693842
+------------------------------------------------------------
+[EMAIL SENT TO: vtu25739@veltech.edu.in]
+Subject: Attendance Marked Successfully
+Dear Jahnavi,
+
+Your attendance for today has been marked successfully.
+Details:
+- Date: 2026-06-27
+- Time: 10:50 PM
+- Status: Present
+- Verification: Face Recognition Attendance System 2.0
+Timestamp: 2026-06-27T22:50:42.543888
+------------------------------------------------------------

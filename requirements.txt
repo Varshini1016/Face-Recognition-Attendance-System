@@ -1,0 +1,8 @@
+flask
+opencv-python
+numpy
+pandas
+matplotlib
+openpyxl
+qrcode
+pillow

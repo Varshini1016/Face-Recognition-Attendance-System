@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Live Scanner | FRAS 2.0{% endblock %}
+{% block page_title %}Real-Time Biometric Scanning Kiosk{% endblock %}
+{% block page_subtitle %}Scanning portal verifying Face, Liveness, Mask, and QR Hybrid inputs{% endblock %}
+
+{% block content %}
+<div id="scanner-page"></div>
+
+<section class="scanner-hud-container">
+    <!-- Camera Feed and HUD Frame -->
+    <div class="glass-card" style="padding: 1.25rem;">
+        <div class="video-frame-container">
+            <!-- Corner Brackets overlay -->
+            <div class="hud-corner hud-tl"></div>
+            <div class="hud-corner hud-tr"></div>
+            <div class="hud-corner hud-bl"></div>
+            <div class="hud-corner hud-br"></div>
+            
+            <!-- Video feed image -->
+            <img class="video-stream-img" src="{{ url_for('video_feed') }}" alt="Webcam Streaming...">
+            
+            <!-- Telemetry Overlay Info -->
+            <div class="scanner-overlay">
+                <div class="overlay-header">
+                    <span class="scanner-tag"><i class="fas fa-satellite-dish"></i> Live Stream</span>
+                    <span style="display: flex; align-items: center; gap: 0.5rem; color: #fff; background: rgba(0,0,0,0.6); padding: 0.25rem 0.5rem; border-radius: 8px; font-size: 0.7rem; font-weight: 600;">
+                        <span class="scanner-rec-dot"></span> SCANNING ACTIVE
+                    </span>
+                </div>
+                <div class="overlay-footer">
+                    <span style="color: rgba(255,255,255,0.7); font-size: 0.75rem; text-shadow: 0 2px 4px rgba(0,0,0,0.8); font-family: monospace;">
+                        FPS: 30 | RES: 640x480 | ANTI-SPOOF: ON | MASK_DET: ON
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: center; align-items: center;">
+            <div style="font-size: 0.85rem; color: var(--color-text-secondary); display: flex; align-items: center; gap: 0.5rem;">
+                <span style="display: inline-block; width: 12px; height: 12px; border: 2px solid #2ecc71; border-radius: 2px;"></span> Fully Verified (Marks Present)
+            </div>
+            <div style="font-size: 0.85rem; color: var(--color-text-secondary); display: flex; align-items: center; gap: 0.5rem;">
+                <span style="display: inline-block; width: 12px; height: 12px; border: 2px solid #f1c40f; border-radius: 2px;"></span> Mask Detected (Prompts Removal)
+            </div>
+            <div style="font-size: 0.85rem; color: var(--color-text-secondary); display: flex; align-items: center; gap: 0.5rem;">
+                <span style="display: inline-block; width: 12px; height: 12px; border: 2px solid #e74c3c; border-radius: 2px;"></span> Spoof Detected (Saves Snapshot)
+            </div>
+        </div>
+    </div>
+    
+    <!-- Real-time marked attendance list -->
+    <div class="glass-card" style="display: flex; flex-direction: column;">
+        <div class="card-title-container" style="margin-bottom: 1rem;">
+            <h2>Recently Logged Students</h2>
+            <span style="color: var(--primary); font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">TODAY</span>
+        </div>
+        
+        <!-- Live scroll log -->
+        <div id="scanner-live-logs" class="scan-log-feed" style="flex-grow: 1;">
+            <p style="text-align: center; color: #64748b; padding: 2rem 0;">Connecting scanner...</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

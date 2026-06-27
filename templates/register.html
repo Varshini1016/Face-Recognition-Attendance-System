@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Student | FRAS 2.0{% endblock %}
+{% block page_title %}Student Profile Registration{% endblock %}
+{% block page_subtitle %}Register student records and catalog facial biometric details{% endblock %}
+
+{% block content %}
+<div id="register-page"></div>
+
+<!-- Registration step wrapper -->
+<div class="registration-container">
+    
+    <!-- Step 1: Metadata Form Input -->
+    <div class="glass-card" id="registration-step-1" style="display: block;">
+        <div class="card-title-container">
+            <h2>Step 1: Student Information</h2>
+        </div>
+        
+        <form id="student-reg-form">
+            <div class="form-group">
+                <label for="reg_name">Full Name <span style="color: var(--danger);">*</span></label>
+                <input type="text" id="reg_name" class="form-input" placeholder="e.g., Varshini Chinta" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="reg_roll">Roll Number / Student ID <span style="color: var(--danger);">*</span></label>
+                <input type="text" id="reg_roll" class="form-input" placeholder="e.g., 22CSE101" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="reg_dept">Department <span style="color: var(--danger);">*</span></label>
+                <select id="reg_dept" class="form-input" required style="background-color: #0b101c; color: var(--color-text-primary);">
+                    <option value="" disabled selected>Select Department</option>
+                    <option value="Computer Science">Computer Science & Engineering</option>
+                    <option value="Information Technology">Information Technology</option>
+                    <option value="Electronics & Communication">Electronics & Communication</option>
+                    <option value="Electrical Engineering">Electrical Engineering</option>
+                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="reg_email">Email Address (for notifications)</label>
+                <input type="email" id="reg_email" class="form-input" placeholder="e.g., student@university.edu">
+            </div>
+            
+            <div style="margin-top: 2rem;">
+                <button type="submit" id="submit-reg-btn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.9rem;">
+                    Next: Capture Facial Data <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Step 2: Camera Snaps Capture (hidden initially) -->
+    <div class="glass-card" id="registration-step-2" style="display: none;">
+        <div class="card-title-container">
+            <h2>Step 2: Biometric Face Scanner</h2>
+            <span class="badge badge-present" style="background: rgba(0, 229, 255, 0.08); color: var(--primary);">Active</span>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem; padding: 0.75rem; background: rgba(0, 229, 255, 0.03); border: 1px solid var(--border-color-glow); border-radius: 12px;">
+            <p style="font-size: 0.85rem; color: var(--color-text-secondary);">
+                Capturing biometrics for: <strong id="capturing-student-name" style="color: var(--primary);">Student</strong> 
+                (ID: <span id="capturing-student-roll" style="font-family: monospace;">Roll</span>)
+            </p>
+        </div>
+        
+        <!-- Live webcam feed guide -->
+        <div class="video-frame-container" style="margin-bottom: 1.5rem;">
+            <div class="hud-corner hud-tl"></div>
+            <div class="hud-corner hud-tr"></div>
+            <div class="hud-corner hud-bl"></div>
+            <div class="hud-corner hud-br"></div>
+            <img class="video-stream-img" src="{{ url_for('registration_feed') }}" alt="Guide feed...">
+        </div>
+        
+        <!-- Progress bar and indicators -->
+        <div style="margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--color-text-secondary); margin-bottom: 0.5rem;">
+                <span>Scan Progress</span>
+                <span id="capture-percentage-val">0/15 snaps</span>
+            </div>
+            <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; border: 1px solid var(--border-color);">
+                <div id="capture-progress-fill" style="width: 0%; height: 100%; background: var(--primary-gradient); transition: width 0.3s ease;"></div>
+            </div>
+            <p id="capture-progress-text" style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.5rem; font-style: italic;">
+                Preparing camera frame...
+            </p>
+        </div>
+        
+        <!-- Captured face thumbnails preview -->
+        <div>
+            <h4 style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 0.75rem;">Biometric Samples Log</h4>
+            <div class="captured-faces-grid" id="captured-faces-preview-grid">
+                <!-- thumbnails are dynamically loaded -->
+                <div class="captured-face-item">1</div>
+                <div class="captured-face-item">2</div>
+                <div class="captured-face-item">3</div>
+                <div class="captured-face-item">4</div>
+                <div class="captured-face-item">5</div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">
+                Cancel
+            </a>
+            <a href="{{ url_for('index') }}" id="capture-complete-btn" class="btn btn-primary" style="display: none;">
+                <i class="fas fa-check-double"></i> Complete Profile
+            </a>
+        </div>
+    </div>
+    
+    <!-- Right Column Sidebar: Info Panel & QR Code -->
+    <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+            <div class="card-title-container" style="margin-bottom: 1rem;">
+                <h2>Registration Guide</h2>
+            </div>
+            
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 1.25rem; font-size: 0.9rem; color: var(--color-text-secondary);">
+                <li style="display: flex; gap: 0.75rem;">
+                    <span style="color: var(--primary); font-weight: 700;">01.</span>
+                    <span>Submit student registry credentials (ID, Name, Dept).</span>
+                </li>
+                <li style="display: flex; gap: 0.75rem;">
+                    <span style="color: var(--primary); font-weight: 700;">02.</span>
+                    <span>Align face inside the oval guide frame when scanner activates.</span>
+                </li>
+                <li style="display: flex; gap: 0.75rem;">
+                    <span style="color: var(--primary); font-weight: 700;">03.</span>
+                    <span>Slowly turn head (left, right, up, down) to record comprehensive facial poses.</span>
+                </li>
+                <li style="display: flex; gap: 0.75rem;">
+                    <span style="color: var(--primary); font-weight: 700;">04.</span>
+                    <span>Download generated Backup QR Code ID card once complete.</span>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Student QR Backup Box -->
+        <div class="qr-download-container" id="student-qr-card-container">
+            <h4 style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 1rem;">Backup Identity QR Code</h4>
+            <img id="qr-code-img" class="qr-img" src="https://placehold.co/120?text=Scan+Details" alt="QR Code ID">
+            <a id="qr-download-link" href="#" download="student_qr.png" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.8rem; width: 100%; justify-content: center;">
+                <i class="fas fa-download"></i> Download QR Card
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

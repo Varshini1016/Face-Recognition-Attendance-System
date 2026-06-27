@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | FRAS 2.0{% endblock %}
+{% block page_title %}AI Analytics Dashboard{% endblock %}
+{% block page_subtitle %}Real-time insights and biometric tracking reports{% endblock %}
+
+{% block header_actions %}
+<div style="display: flex; gap: 0.75rem;">
+    <a href="{{ url_for('export_attendance', format='csv') }}" class="btn btn-secondary">
+        <i class="fas fa-file-csv"></i> Export CSV
+    </a>
+    <a href="{{ url_for('export_attendance', format='xlsx') }}" class="btn btn-primary">
+        <i class="fas fa-file-excel"></i> Export Excel
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="dashboard-page"></div>
+
+<!-- Metrics Cards -->
+<section class="metrics-grid">
+    <div class="glass-card metric-card">
+        <div class="metric-icon">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="metric-data">
+            <h3>Registered Students</h3>
+            <div class="value">{{ stats.total_students }}</div>
+        </div>
+    </div>
+    
+    <div class="glass-card metric-card">
+        <div class="metric-icon">
+            <i class="fas fa-user-check"></i>
+        </div>
+        <div class="metric-data">
+            <h3>Logged Today</h3>
+            <div class="value">{{ stats.today_attendance }}</div>
+        </div>
+    </div>
+    
+    <div class="glass-card metric-card">
+        <div class="metric-icon">
+            <i class="fas fa-percentage"></i>
+        </div>
+        <div class="metric-data">
+            <h3>Today's Attendance</h3>
+            <div class="value">{{ stats.attendance_rate }}%</div>
+        </div>
+    </div>
+    
+    <div class="glass-card metric-card" style="border-color: {% if stats.total_alerts > 0 %}rgba(231, 76, 60, 0.25){% else %}var(--border-color){% endif %};">
+        <div class="metric-icon" style="color: {% if stats.total_alerts > 0 %}#e74c3c{% else %}var(--color-text-secondary){% endif %};">
+            <i class="fas fa-shield-halved"></i>
+        </div>
+        <div class="metric-data">
+            <h3>Security Incidents</h3>
+            <div class="value" style="color: {% if stats.total_alerts > 0 %}#e74c3c{% else %}var(--color-text-primary){% endif %};">
+                {{ stats.total_alerts }}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Analytics Chart Rows -->
+<div class="dashboard-row">
+    <!-- Attendance Trends -->
+    <div class="glass-card">
+        <div class="card-title-container">
+            <h2>Attendance Trends</h2>
+            <span style="color: var(--color-text-muted); font-size: 0.8rem;">Last 7 Days</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="trendsChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Department Distribution -->
+    <div class="glass-card">
+        <div class="card-title-container">
+            <h2>Department representation</h2>
+        </div>
+        <div class="chart-container">
+            <canvas id="deptChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-row">
+    <!-- Verification Breakdown -->
+    <div class="glass-card">
+        <div class="card-title-container">
+            <h2>Verification Methods</h2>
+        </div>
+        <div class="chart-container">
+            <canvas id="verChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Security Incidents Log -->
+    <div class="glass-card">
+        <div class="card-title-container">
+            <h2>Live Incident Alerts</h2>
+        </div>
+        <div id="security-alert-feed" class="scan-log-feed">
+            <p style="text-align: center; color: #64748b; padding: 2rem 0;">Loading security log...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Defaulters Panel (Below 75%) -->
+<div class="dashboard-full-row">
+    <div class="glass-card">
+        <div class="card-title-container">
+            <h2 style="color: var(--danger);"><i class="fas fa-triangle-exclamation"></i> Attention Required: Attendance Defaulters (&lt;75%)</h2>
+        </div>
+        <div class="table-container">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Roll Number</th>
+                        <th>Department</th>
+                        <th>Attendance Rate</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="defaulter-list-tbody">
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #64748b; padding: 2rem 0;">
+                            <i class="fas fa-spinner fa-spin"></i> Calculating defaulters list...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Logs (Today) -->
+<div class="dashboard-full-row">
+    <div class="glass-card">
+        <div class="card-title-container">
+            <h2>Today's Marked Attendance Logs</h2>
+            <span class="badge badge-present" style="background: rgba(0, 229, 255, 0.08); color: var(--primary);">Real-time</span>
+        </div>
+        
+        <div class="table-container">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Roll Number</th>
+                        <th>Department</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Verification Method</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if logs %}
+                        {% for log in logs %}
+                        <tr>
+                            <td><strong>{{ log.name }}</strong></td>
+                            <td>{{ log.roll_number }}</td>
+                            <td>{{ log.department }}</td>
+                            <td>{{ log.date }}</td>
+                            <td>{{ log.time }}</td>
+                            <td>
+                                {% if log.verification_method == 'Face' %}
+                                    <span class="badge badge-method-face">Face Scan</span>
+                                {% elif log.verification_method == 'QR' %}
+                                    <span class="badge badge-method-qr">QR Backup</span>
+                                {% else %}
+                                    <span class="badge badge-method-hybrid">Hybrid Verified</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge badge-present">Present</span></td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: #64748b; padding: 3rem 0;">
+                                <i class="fas fa-user-clock" style="font-size: 2rem; margin-bottom: 0.5rem; display: block;"></i>
+                                No attendance marked yet today. Open the scanning portal to start.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
